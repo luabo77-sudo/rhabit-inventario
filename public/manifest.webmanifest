@@ -1,0 +1,15 @@
+{
+ "name": "Rhabit · Inventario",
+ "short_name": "Inventario",
+ "start_url": "/",
+ "display": "standalone",
+ "background_color": "#f3e6d3",
+ "theme_color": "#22140c",
+ "icons": [
+  {
+   "src": "/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  }
+ ]
+}

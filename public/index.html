@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rhabit · Inventario</title>
+<meta name="theme-color" content="#22140c">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Inventario">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--espresso:#22140c;--cafe:#3b2417;--crema:#f3e6d3;--papel:#f6ecdd;--arena:#ead9c3;--dorado:#c9a15a;--terracota:#b5623c;--muted:#7a5a44;
+--ok:#4f7a3a;--okbg:#e3ecd6;--warn:#a26a12;--warnbg:#f6e3bd;--bad:#b0302a;--badbg:#f4d5cf;--gris:#8b7a6c;--grisbg:#e8ddd0}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font-family:Poppins,system-ui,sans-serif;background:var(--crema);color:var(--cafe);min-height:100vh;-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer}
+header{background:var(--espresso);color:var(--crema);padding:calc(14px + env(safe-area-inset-top)) 18px 16px;position:sticky;top:0;z-index:5}
+.top{display:flex;align-items:center;gap:12px}
+.top img{width:40px;height:40px;border-radius:10px}
+.top h1{font-family:Lora,serif;font-weight:600;font-size:21px;line-height:1.1}
+.top small{display:block;font-size:12px;color:#cdb89c;font-weight:400;font-family:Poppins}
+.refresh{margin-left:auto;background:none;border:1px solid #5a3d2b;color:var(--crema);border-radius:20px;padding:6px 12px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.kpi{background:#2f1c12;border-radius:12px;padding:9px 10px}
+.kpi b{display:block;font-size:18px;font-weight:600}
+.kpi span{font-size:11px;color:#cdb89c}
+main{padding:14px 14px 90px;max-width:760px;margin:0 auto}
+.aviso{background:var(--warnbg);color:#6d4709;border-radius:14px;padding:12px 14px;font-size:14px;margin-bottom:12px;line-height:1.4}
+.aviso.err{background:var(--badbg);color:#7a1f1a}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto}
+.tab{border:none;background:var(--arena);color:var(--cafe);padding:8px 14px;border-radius:20px;font-size:14px;white-space:nowrap}
+.tab.on{background:var(--cafe);color:var(--crema)}
+.tab i{font-style:normal;opacity:.7;margin-left:4px}
+.card{background:var(--papel);border-radius:16px;padding:14px 14px 12px;margin-bottom:10px;box-shadow:0 1px 0 #e2cfb4}
+.row1{display:flex;align-items:flex-start;gap:10px}
+.name{font-weight:600;font-size:16px}
+.unit{font-size:12px;color:var(--muted)}
+.pill{margin-left:auto;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:20px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-pedir_semana{background:var(--warnbg);color:var(--warn)}.p-pedir_hoy{background:var(--badbg);color:var(--bad)}.p-sin_conteo{background:var(--grisbg);color:var(--gris)}
+.nums{display:flex;align-items:baseline;gap:14px;margin-top:8px}
+.big{font-size:26px;font-weight:600;font-family:Lora,serif}
+.nums span{font-size:13px;color:var(--muted)}
+.bar{height:7px;background:var(--arena);border-radius:6px;margin-top:9px;overflow:hidden}
+.bar div{height:100%;border-radius:6px}
+.acts{display:flex;gap:8px;margin-top:11px}
+.acts button{flex:1;border:1px solid #dcc6a8;background:#fffaf2;color:var(--cafe);border-radius:11px;padding:9px;font-size:14px;font-weight:500}
+.acts button.pri{background:var(--cafe);color:var(--crema);border-color:var(--cafe)}
+.muted{color:var(--muted);font-size:13px}
+.sec{font-family:Lora,serif;font-size:18px;margin:20px 4px 8px}
+.list{background:var(--papel);border-radius:16px;padding:6px 14px}
+.list div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #eadac3;font-size:14px}
+.list div:last-child{border:none}
+/* modal */
+.bg{position:fixed;inset:0;background:rgba(34,20,12,.55);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.bg.on{display:flex}
+.sheet{background:var(--papel);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{font-family:Lora,serif;font-size:21px}
+.sheet p{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.4}
+.inp{display:flex;align-items:center;gap:8px;margin-top:16px}
+.inp input{flex:1;font:inherit;font-size:26px;padding:10px 12px;border-radius:12px;border:1px solid #d8c2a3;background:#fff;color:var(--cafe);width:100%}
+.inp span{font-size:14px;color:var(--muted)}
+.note{width:100%;margin-top:10px;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid #d8c2a3;background:#fff}
+.btns{display:flex;gap:8px;margin-top:16px}
+.btns button{flex:1;padding:13px;border-radius:13px;border:none;font-weight:600;font-size:16px}
+.ghost{background:var(--arena);color:var(--cafe)}.go{background:var(--cafe);color:var(--crema)}
+.hist{margin-top:14px;font-size:13px;color:var(--muted)}
+.hist div{display:flex;justify-content:space-between;padding:4px 0;border-top:1px dashed #e2cfb4}
+/* login */
+#login{max-width:340px;margin:16vh auto 0;text-align:center;padding:0 20px}
+#login img{width:84px;border-radius:20px}
+#login h1{font-family:Lora,serif;margin:14px 0 4px}
+#login input{font:inherit;font-size:30px;letter-spacing:10px;text-align:center;width:100%;padding:12px;border-radius:14px;border:1px solid #d8c2a3;margin-top:18px;background:#fff}
+#login button{width:100%;margin-top:12px;padding:14px;border:none;border-radius:14px;background:var(--cafe);color:var(--crema);font-weight:600;font-size:16px}
+#loginErr{color:var(--bad);font-size:14px;margin-top:10px;min-height:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--espresso);color:var(--crema);padding:11px 18px;border-radius:24px;font-size:14px;opacity:0;transition:.25s;z-index:30;pointer-events:none}
+.toast.on{opacity:1}
+.skel{height:120px;border-radius:16px;background:linear-gradient(90deg,#efe2cf,#f7eee1,#efe2cf);background-size:200% 100%;animation:s 1.2s infinite;margin-bottom:10px}
+@keyframes s{to{background-position:-200% 0}}
+.seg{display:flex;background:#2f1c12;border-radius:12px;padding:3px;margin-top:12px}
+.seg button{flex:1;border:none;background:none;color:#cdb89c;padding:8px;border-radius:9px;font-size:14px;font-weight:500}
+.seg button.on{background:var(--crema);color:var(--cafe)}
+.search{width:100%;font:inherit;font-size:15px;padding:11px 14px;border-radius:12px;border:1px solid #d8c2a3;background:#fff;margin-bottom:10px}
+.newbtn{width:100%;border:1px dashed #b89a78;background:#fffaf2;color:var(--cafe);border-radius:14px;padding:12px;font-weight:600;font-size:15px;margin-bottom:12px}
+.rc{background:var(--papel);border-radius:14px;padding:12px 14px;margin-bottom:8px;cursor:pointer;box-shadow:0 1px 0 #e2cfb4}
+.rc b{font-size:15px}.rc .ing{font-size:12.5px;color:var(--muted);margin-top:3px;line-height:1.4}
+.rc .lk{font-size:11.5px;color:#a08670;margin-top:3px}
+.catT{font-family:Lora,serif;font-size:17px;margin:16px 4px 8px}
+.ingrow{display:flex;gap:6px;align-items:center;margin-top:8px}
+.ingrow select{flex:1.6;font:inherit;font-size:14px;padding:10px 8px;border-radius:10px;border:1px solid #d8c2a3;background:#fff;min-width:0}
+.ingrow input{flex:1;font:inherit;font-size:16px;padding:9px 8px;border-radius:10px;border:1px solid #d8c2a3;background:#fff;width:70px;min-width:0}
+.ingrow span{font-size:13px;color:var(--muted);width:22px}
+.ingrow button{border:none;background:var(--arena);color:var(--cafe);border-radius:9px;width:34px;height:38px;font-size:18px}
+.addIng{margin-top:10px;border:none;background:none;color:var(--terracota);font-weight:600;font-size:14px;padding:6px 0}
+.lbl{font-size:12px;color:var(--muted);margin:12px 0 4px;display:block}
+.txt{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid #d8c2a3;background:#fff}
+.sheet.tall{max-height:92vh;overflow-y:auto}
+.dif{font-size:12.5px;margin-top:6px;font-weight:500}.dif.neg{color:var(--bad)}.dif.pos{color:var(--ok)}.dif.cero{color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.fechas{display:flex;gap:8px;align-items:center;margin-bottom:12px;font-size:13px;color:var(--muted)}
+.fechas input{flex:1;font:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid #d8c2a3;background:#fff;min-width:0}
+.mk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.mk div{background:var(--papel);border-radius:12px;padding:10px;box-shadow:0 1px 0 #e2cfb4}
+.mk b{display:block;font-size:17px}.mk span{font-size:11px;color:var(--muted)}
+.mrow{background:var(--papel);border-radius:14px;padding:11px 14px;margin-bottom:8px;box-shadow:0 1px 0 #e2cfb4}
+.mrow .l1{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:15px}
+.mrow .l2{font-size:12.5px;color:var(--muted);margin-top:3px;display:flex;justify-content:space-between;gap:8px}
+.mrow .l2 a{color:var(--terracota);font-weight:500;text-decoration:none;white-space:nowrap}
+.xls{width:100%;border:none;background:#1f6e43;color:#fff;border-radius:14px;padding:13px;font-weight:600;font-size:15px;margin:6px 0 14px}
+.hbar{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:3px 0}
+.hbar span:first-child{width:44px;color:var(--muted)}.hbar i{display:block;height:12px;border-radius:4px;background:var(--dorado)}.hbar b{font-weight:500;margin-left:auto;white-space:nowrap}
+.share{width:100%;border:none;background:var(--cafe);color:var(--crema);border-radius:14px;padding:13px;font-weight:600;font-size:15px;margin:14px 0 4px}
+.asig{border:none;background:var(--cafe);color:var(--crema);border-radius:9px;padding:5px 10px;font-size:12.5px;font-weight:500}
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <img src="/icon-192.png" alt="">
+  <h1>Inventario Rhabit</h1>
+  <p class="muted">Escribe tu PIN</p>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12">
+  <button id="entrar">Entrar</button>
+  <div id="loginErr"></div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="top">
+      <img src="/icon-192.png" alt="">
+      <div><h1>Inventario</h1><small id="upd">Cargando…</small></div>
+      <button class="refresh" id="btnRef">Actualizar</button>
+    </div>
+    <div class="seg"><button id="vInv" class="on">Inventario</button><button id="vRec">Recetas</button><button id="vMer">Mermas</button><button id="vCor">Corte</button></div>
+    <div class="kpis" id="kpis">
+      <div class="kpi"><b id="kBeb">–</b><span>bebidas hoy</span></div>
+      <div class="kpi"><b id="kVen">–</b><span>ventas hoy</span></div>
+      <div class="kpi"><b id="kPed">–</b><span>por pedir</span></div>
+    </div>
+  </header>
+  <main>
+    <div id="avisos"></div>
+    <input class="search" id="iBus" type="search" placeholder="Buscar insumo… (leche, jarabe, café)" autocomplete="off">
+    <button class="newbtn" id="btnNuevoIns" style="margin-bottom:10px">+ Nuevo insumo</button>
+    <div class="tabs" id="tabs"></div>
+    <div id="lista"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+    <div id="extra"></div>
+    <div id="recView" hidden></div>
+    <div id="merView" hidden></div>
+    <div id="corView" hidden></div>
+  </main>
+</div>
+
+<div class="bg" id="modal">
+  <div class="sheet">
+    <h2 id="mTit"></h2>
+    <p id="mSub"></p>
+    <div class="inp"><input id="mVal" type="number" inputmode="decimal" step="any"><span id="mUni"></span></div>
+    <input class="note" id="mNota" placeholder="Nota (opcional): proveedor, factura…">
+    <div class="btns"><button class="ghost" id="mNo">Cancelar</button><button class="go" id="mSi">Guardar</button></div>
+    <div class="hist" id="mHist"></div>
+  </div>
+</div>
+<div class="bg" id="rModal">
+  <div class="sheet tall">
+    <h2 id="rTit">Receta</h2>
+    <p>Cantidades del tamaño chico (12 oz). El grande se calcula ×1.33. "Leche de la bebida" cambia sola a deslactosada o vegetal según el modificador.</p>
+    <label class="lbl">Nombre</label><input class="txt" id="rNom">
+    <label class="lbl">Categoría</label>
+    <select class="txt" id="rCat"><option>Caliente</option><option>Frío</option><option>Frappé</option><option>Aprox</option><option>Panadería</option><option>Otro</option></select>
+    <label class="lbl">Desechables</label>
+    <select class="txt" id="rVaso"></select>
+    <label class="lbl">Ingredientes que se descuentan del inventario</label>
+    <div id="rIngs"></div>
+    <button class="addIng" id="rAdd">+ Agregar ingrediente</button>
+    <label class="lbl">Nota (opcional)</label><input class="txt" id="rNota" placeholder="Ej. salsa medida con probeta 8 dic">
+    <div class="hist" id="rArts"></div>
+    <div class="btns"><button class="ghost" id="rNo">Cancelar</button><button class="go" id="rSi">Guardar receta</button></div>
+  </div>
+</div>
+<div class="bg" id="aModal">
+  <div class="sheet">
+    <h2 id="aTit">Asignar receta</h2>
+    <p id="aSub"></p>
+    <label class="lbl">Receta</label>
+    <select class="txt" id="aSel"></select>
+    <div class="btns"><button class="ghost" id="aNo">Cancelar</button><button class="go" id="aSi">Guardar</button></div>
+    <button class="addIng" id="aNueva">+ Crear receta nueva para este artículo</button>
+  </div>
+</div>
+<div class="bg" id="iModal">
+  <div class="sheet tall">
+    <h2 id="iTit">Nuevo insumo</h2>
+    <label class="lbl">Nombre</label><input class="txt" id="iNom" placeholder="Ej. Jarabe de avellana">
+    <label class="lbl">¿Cómo lo cuentas en bodega?</label><input class="txt" id="iUni" placeholder="Ej. botella 750 ml, bolsa 1 kg, pieza">
+    <label class="lbl">¿Cuánto trae cada una?</label>
+    <div style="display:flex;gap:8px"><input class="txt" id="iEq" type="number" inputmode="decimal" step="any" placeholder="750" style="flex:1">
+      <select class="txt" id="iBase" style="flex:1"><option value="ml">ml</option><option value="g">gramos</option><option value="pz">piezas</option></select></div>
+    <label class="lbl">Costo por unidad ($, opcional)</label><input class="txt" id="iCosto" type="number" inputmode="decimal" step="any" placeholder="Ej. 206.24">
+    <div id="iConteoBox"><label class="lbl">¿Cuántas hay ahorita? (opcional, queda como primer conteo)</label><input class="txt" id="iConteo" type="number" inputmode="decimal" step="any"></div>
+    <p style="margin-top:10px">Después agrégalo a las recetas que lo usan para que se descuente con las ventas.</p>
+    <div class="btns"><button class="ghost" id="iNo">Cancelar</button><button class="go" id="iSi">Guardar</button></div>
+    <button class="addIng" id="iBaja" style="color:var(--bad)" hidden>Dar de baja este insumo</button>
+  </div>
+</div>
+<div class="bg" id="cModal">
+  <div class="sheet">
+    <h2 id="cTit">Costo</h2>
+    <p id="cSub"></p>
+    <div class="inp"><span>$</span><input id="cVal" type="number" inputmode="decimal" step="any"><span id="cUni"></span></div>
+    <div class="btns"><button class="ghost" id="cNo">Cancelar</button><button class="go" id="cSi">Guardar</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const store = { get(k){ try { return localStorage.getItem(k); } catch { return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch {} }, del(k){ try { localStorage.removeItem(k); } catch {} } };
+let PIN = store.get('rhabit_pin') || '';
+let DATA = null, filtro = 'todo', modalCtx = null, timer = null, buscaIns = '';
+const sinAcento = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+const fmt = (n, d = 2) => n == null ? '–' : Number(n).toLocaleString('es-MX', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+const money = (n) => Number(n || 0).toLocaleString('es-MX', { style: 'currency', currency: 'MXN', maximumFractionDigits: 0 });
+const hora = (iso) => new Date(iso).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', hour: 'numeric', minute: '2-digit' });
+const diaHora = (iso) => new Date(iso).toLocaleString('es-MX', { timeZone: 'America/Mexico_City', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+const difTxt = (dif, uni) => { const a = Math.abs(dif); if (a < 0.0005) return 'cuadró exacto'; return (dif < 0 ? 'faltaron ' : 'sobraron ') + fmt(a, a < 10 ? 2 : 1) + ' ' + (uni === 'pieza' ? 'pz' : (uni || '')); };
+const difCls = (dif) => Math.abs(dif) < 0.0005 ? 'cero' : dif < 0 ? 'neg' : 'pos';
+const ETQ = { ok: 'OK', pedir_semana: 'Pedir esta semana', pedir_hoy: 'Pedir hoy', sin_conteo: 'Falta conteo' };
+const COL = { ok: '#4f7a3a', pedir_semana: '#c98a1c', pedir_hoy: '#b0302a', sin_conteo: '#b9a99a' };
+const ORD = { pedir_hoy: 0, pedir_semana: 1, sin_conteo: 2, ok: 3 };
+
+function toast(t){ const el = $('toast'); el.textContent = t; el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 2200); }
+
+async function api(path, body){
+  const r = await fetch(path, { method: body ? 'POST' : 'GET', headers: { 'x-pin': PIN, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { salir(); throw new Error('PIN incorrecto'); }
+  if (!r.ok) throw new Error(j.error || 'Error ' + r.status);
+  return j;
+}
+
+function salir(){ store.del('rhabit_pin'); PIN = ''; $('app').hidden = true; $('login').hidden = false; clearInterval(timer); }
+
+async function cargar(){
+  $('upd').textContent = 'Actualizando…';
+  try {
+    DATA = await api('/api/estado');
+    pintar();
+  } catch (e) {
+    $('upd').textContent = 'Sin conexión';
+    $('avisos').innerHTML = `<div class="aviso err">No se pudo actualizar: ${e.message}</div>`;
+  }
+}
+
+function pintar(){
+  const d = DATA;
+  $('upd').textContent = 'Actualizado ' + hora(d.actualizado) + (d.loyverse.conectado ? ' · en vivo con Loyverse' : '');
+  $('kBeb').textContent = d.loyverse.conectado ? fmt(d.ventasHoy.bebidas, 0) : '–';
+  $('kVen').textContent = d.loyverse.conectado ? money(d.ventasHoy.total) : '–';
+  const porPedir = d.insumos.filter((i) => i.estatus === 'pedir_hoy' || i.estatus === 'pedir_semana').length;
+  $('kPed').textContent = porPedir;
+
+  let av = '';
+  if (!d.loyverse.conectado) av += `<div class="aviso">${d.loyverse.error ? 'Loyverse no respondió: ' + d.loyverse.error : 'Falta conectar Loyverse: por ahora no se descuentan las ventas, se usa el gasto promedio de noviembre.'}</div>`;
+  $('avisos').innerHTML = av;
+
+  const cuenta = (f) => d.insumos.filter((i) => f === 'todo' || (f === 'pedir' ? (i.estatus === 'pedir_hoy' || i.estatus === 'pedir_semana') : i.estatus === f)).length;
+  const tabs = [['todo', 'Todo'], ['pedir', 'Por pedir'], ['sin_conteo', 'Falta conteo']];
+  $('tabs').innerHTML = tabs.map(([k, t]) => `<button class="tab ${filtro === k && !buscaIns.trim() ? 'on' : ''}" data-f="${k}">${t}<i>${cuenta(k)}</i></button>`).join('');
+  $('tabs').querySelectorAll('.tab').forEach((b) => b.onclick = () => { filtro = b.dataset.f; buscaIns = ''; $('iBus').value = ''; pintar(); });
+
+  const qi = sinAcento(buscaIns.trim());
+  const lista = d.insumos
+    .filter((i) => qi ? sinAcento(i.nombre + ' ' + i.unidad + ' ' + i.id).includes(qi) : (filtro === 'todo' || (filtro === 'pedir' ? (i.estatus === 'pedir_hoy' || i.estatus === 'pedir_semana') : i.estatus === filtro)))
+    .sort((a, b) => ORD[a.estatus] - ORD[b.estatus] || (a.dias ?? 999) - (b.dias ?? 999));
+  $('lista').innerHTML = lista.length ? lista.map(card).join('') : `<p class="muted" style="padding:20px 6px">${qi ? 'Ningún insumo se llama así.' : 'Nada en esta lista.'}</p>`;
+  $('lista').querySelectorAll('[data-act]').forEach((b) => b.onclick = () => abrir(b.dataset.id, b.dataset.act));
+  $('lista').querySelectorAll('[data-edit]').forEach((a) => a.onclick = (e) => { e.preventDefault(); abrirInsumo(DATA.insumos.find((x) => x.id === a.dataset.edit)); });
+
+  let extra = '';
+  if (d.sinReceta.length) extra += `<h3 class="sec">Vendido sin receta (7 días)</h3><div class="list">${d.sinReceta.map((x, k) => `<div><span>${esc(x.nombre)} · <b>${fmt(x.vendidas, 0)}</b></span><button class="asig" data-k="${k}">Asignar</button></div>`).join('')}</div><p class="muted" style="margin:6px 4px">Estos artículos de Loyverse no descuentan insumos. Asígnales una receta, créala, o márcalos como "No lleva insumos".</p>`;
+  if ((d.diferencias || []).length) extra += `<h3 class="sec">Diferencias en conteos (30 días)</h3><div class="list">${d.diferencias.map((x) => `<div><span>${esc(x.nombre)}<br><small class="muted">${diaHora(x.fecha)} · contaron ${fmt(x.contado, 2)}, esperaba ${fmt(x.esperado, 2)}</small></span><b class="dif ${difCls(x.dif)}" style="margin:0;text-align:right;white-space:nowrap;padding-left:10px">${difTxt(x.dif, x.unidad)}</b></div>`).join('')}</div>`;
+  extra += `<p class="muted" style="margin:22px 4px 0;text-align:center"><a href="#" id="lnkSalir" style="color:inherit">Cerrar sesión</a></p>`;
+  $('extra').innerHTML = extra;
+  $('lnkSalir').onclick = (e) => { e.preventDefault(); salir(); };
+  $('extra').querySelectorAll('.asig').forEach((b) => b.onclick = () => abrirAsignar(d.sinReceta[+b.dataset.k]));
+  if (vista === 'rec') pintarRecetas();
+}
+
+// ---------- Recetas ----------
+let vista = 'inv', busca = '', editando = null, asignando = null;
+const esc = (t) => String(t ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const nomIns = (id) => id === 'LECHE' ? 'Leche de la bebida' : (DATA.insumos.find((i) => i.id === id) || {}).nombre || id;
+const uniIns = (id) => id === 'LECHE' ? 'ml' : (DATA.insumos.find((i) => i.id === id) || {}).base || 'g';
+const vasoAutoCli = (nombre, cat) => { const n = sinAcento(cat + ' ' + nombre); return /frappe/.test(n) ? 'frappe' : /frio|iced|cold/.test(n) ? 'frio' : /caliente/.test(n) ? 'caliente' : 'ninguno'; };
+const VASO_TXT = { caliente: 'Vaso papel 12/16 + tapa + fajilla', frio: 'Vaso PET 16 + tapa plana', frappe: 'Vaso PET 16 + tapa domo + popote', chico: 'Vaso 4 oz + tapa', ninguno: 'Sin desechables' };
+const resumen = (ing) => Object.entries(ing || {}).map(([k, v]) => `${nomIns(k)} ${fmt(v, 1)} ${uniIns(k)}`).join(' · ') || 'Sin ingredientes que se cuenten';
+
+function setVista(v){
+  vista = v;
+  $('vInv').classList.toggle('on', v === 'inv'); $('vRec').classList.toggle('on', v === 'rec'); $('vMer').classList.toggle('on', v === 'mer'); $('vCor').classList.toggle('on', v === 'cor');
+  ['kpis', 'avisos', 'iBus', 'btnNuevoIns', 'tabs', 'lista', 'extra'].forEach((id) => $(id).hidden = v !== 'inv');
+  $('recView').hidden = v !== 'rec';
+  $('merView').hidden = v !== 'mer';
+  $('corView').hidden = v !== 'cor';
+  $('kpis').hidden = v !== 'inv';
+  if (v === 'rec') pintarRecetas();
+  if (v === 'mer') cargarMermas();
+  if (v === 'cor') cargarCorte();
+}
+$('vInv').onclick = () => setVista('inv');
+$('vRec').onclick = () => setVista('rec');
+$('vMer').onclick = () => setVista('mer');
+$('vCor').onclick = () => setVista('cor');
+
+// ---------- Corte ----------
+let COR = null, corFecha = null;
+const PAGO_ORD = ['Efectivo', 'Tarjeta', 'Transferencia'];
+async function cargarCorte(){
+  corFecha = corFecha || ymd(new Date());
+  pintarCorte(true);
+  try { COR = await api(`/api/corte?fecha=${corFecha}`); pintarCorte(); }
+  catch (e) { $('corView').innerHTML = `<div class="aviso err">No se pudo sacar el corte: ${esc(e.message)}</div>`; }
+}
+function textoCorte(c){
+  const f = new Date(c.fecha + 'T12:00:00-06:00').toLocaleDateString('es-MX', { weekday: 'long', day: 'numeric', month: 'long' });
+  let t = `☕ *Corte Rhabit · ${f}*\n\n💰 Venta: *${money(c.ventas)}*\n🧾 Tickets: ${c.tickets} · promedio ${money(c.ticket_promedio)}\n\n`;
+  t += Object.entries(c.pagos).sort((a, b) => b[1] - a[1]).map(([k, v]) => `• ${k}: ${money(v)}`).join('\n');
+  if (c.descuentos) t += `\n\nDescuentos: ${money(c.descuentos)}`;
+  if (c.reembolsos) t += `\nReembolsos: ${money(c.reembolsos)} (${c.tickets_reembolso})`;
+  if (c.cancelados) t += `\nCancelados: ${c.cancelados}`;
+  t += `\n\n🏆 Lo más vendido:\n` + c.articulos.slice(0, 5).map((a) => `• ${a.nombre}: ${fmt(a.cantidad, 0)}`).join('\n');
+  return t;
+}
+function pintarCorte(cargando){
+  let h = `<div class="fechas"><input type="date" id="cFecha" value="${corFecha}" max="${ymd(new Date())}"><button class="tab" id="cHoy">Hoy</button></div>`;
+  if (cargando || !COR) { $('corView').innerHTML = h + '<div class="skel"></div><div class="skel"></div>'; enlazarCorte(); return; }
+  const c = COR;
+  h += `<div class="mk"><div><b>${money(c.ventas)}</b><span>venta total</span></div><div><b>${c.tickets}</b><span>tickets</span></div><div><b>${money(c.ticket_promedio)}</b><span>ticket promedio</span></div></div>`;
+  if (!c.tickets && !c.tickets_reembolso) { h += '<p class="muted" style="padding:12px 4px">No hay ventas en este día.</p>'; $('corView').innerHTML = h; enlazarCorte(); return; }
+  const pagos = Object.entries(c.pagos).sort((a, b) => (PAGO_ORD.indexOf(a[0]) + 1 || 99) - (PAGO_ORD.indexOf(b[0]) + 1 || 99));
+  h += `<h3 class="sec">Formas de pago</h3><div class="list">${pagos.map(([k, v]) => `<div><span>${esc(k)}</span><b>${pesos(v)}</b></div>`).join('')}<div><span><b>Total</b></span><b>${pesos(c.ventas)}</b></div></div>`;
+  const otros = [['Ventas brutas', pesos(c.brutas)], ['Descuentos', pesos(c.descuentos)], ['Reembolsos', `${pesos(c.reembolsos)} (${c.tickets_reembolso})`], ['Cancelados', c.cancelados], ['Propinas', pesos(c.propinas)],
+    ['Primer ticket', c.primero ? hora(c.primero) : '–'], ['Último ticket', c.ultimo ? hora(c.ultimo) : '–']];
+  h += `<h3 class="sec">Detalle</h3><div class="list">${otros.map(([k, v]) => `<div><span>${k}</span><span>${v}</span></div>`).join('')}</div>`;
+  const emps = Object.entries(c.empleados);
+  if (emps.length > 1) h += `<h3 class="sec">Por empleado</h3><div class="list">${emps.sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div><span>${esc(k)}</span><b>${pesos(v)}</b></div>`).join('')}</div>`;
+  const hs = Object.entries(c.horas).map(([k, v]) => [Number(k), v]).sort((a, b) => a[0] - b[0]);
+  if (hs.length) {
+    const max = Math.max(...hs.map((x) => x[1]), 1), ini = hs[0][0], fin = hs[hs.length - 1][0];
+    let barras = '';
+    for (let k = ini; k <= fin; k++) { const v = (hs.find((x) => x[0] === k) || [k, 0])[1];
+      barras += `<div class="hbar"><span>${k}:00</span><i style="width:${Math.max(2, v / max * 60)}%;${v ? '' : 'background:var(--arena)'}"></i><b>${v ? money(v) : '–'}</b></div>`; }
+    h += `<h3 class="sec">Por hora</h3><div class="mrow">${barras}</div>`;
+  }
+  h += `<h3 class="sec">Artículos vendidos</h3><div class="list">${c.articulos.map((a) => `<div><span>${esc(a.nombre)} · <b>${fmt(a.cantidad, 0)}</b></span><span>${pesos(a.total)}</span></div>`).join('')}</div>`;
+  h += `<button class="share" id="cShare">Compartir corte (WhatsApp)</button><p class="muted" style="text-align:center">Actualizado ${hora(c.actualizado)}</p>`;
+  $('corView').innerHTML = h;
+  enlazarCorte();
+}
+function enlazarCorte(){
+  $('cFecha').onchange = () => { if ($('cFecha').value) { corFecha = $('cFecha').value; cargarCorte(); } };
+  $('cHoy').onclick = () => { corFecha = ymd(new Date()); cargarCorte(); };
+  if ($('cShare')) $('cShare').onclick = async () => {
+    const t = textoCorte(COR);
+    try { if (navigator.share) { await navigator.share({ text: t }); return; } } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(t); toast('Corte copiado: pégalo en WhatsApp'); } catch { toast('No se pudo copiar'); }
+  };
+}
+
+// ---------- Mermas ----------
+let MER = null, periodo = 'mes', rango = null, costoCtx = null;
+const ymd = (d) => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mexico_City' }).format(d);
+function rangoDe(p){
+  const hoy = ymd(new Date());
+  const [y, m, d] = hoy.split('-').map(Number);
+  const base = new Date(Date.UTC(y, m - 1, d));
+  const f = (dt) => dt.toISOString().slice(0, 10);
+  if (p === 'semana') { const dow = (base.getUTCDay() + 6) % 7; const ini = new Date(base); ini.setUTCDate(d - dow); return [f(ini), hoy]; }
+  if (p === 'mes') return [`${hoy.slice(0, 8)}01`, hoy];
+  if (p === 'pasado') { const ini = new Date(Date.UTC(y, m - 2, 1)), fin = new Date(Date.UTC(y, m - 1, 0)); return [f(ini), f(fin)]; }
+  if (p === '30') { const ini = new Date(base); ini.setUTCDate(d - 29); return [f(ini), hoy]; }
+  return rango || [`${hoy.slice(0, 8)}01`, hoy];
+}
+const pesos = (n) => n == null ? '–' : Number(n).toLocaleString('es-MX', { style: 'currency', currency: 'MXN', minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const uCorta = (u) => u === 'pieza' ? 'pz' : (u || '');
+const mermaTxt = (m, u) => Math.abs(m) < 0.0005 ? 'exacto' : (m > 0 ? 'faltó ' : 'sobró ') + fmt(Math.abs(m), Math.abs(m) < 10 ? 2 : 1) + ' ' + uCorta(u);
+
+async function cargarMermas(){
+  const [desde, hasta] = rango = rangoDe(periodo);
+  pintarMermas(true);
+  try { MER = await api(`/api/mermas?desde=${desde}&hasta=${hasta}`); pintarMermas(); }
+  catch (e) { $('merView').innerHTML = `<div class="aviso err">No se pudo cargar: ${esc(e.message)}</div>`; }
+}
+
+function pintarMermas(cargando){
+  const [desde, hasta] = rango;
+  const per = [['semana', 'Esta semana'], ['mes', 'Este mes'], ['pasado', 'Mes pasado'], ['30', 'Últimos 30 días']];
+  let h = `<div class="chips">${per.map(([k, t]) => `<button class="tab ${periodo === k ? 'on' : ''}" data-p="${k}">${t}</button>`).join('')}</div>
+    <div class="fechas"><input type="date" id="mDesde" value="${desde}"> a <input type="date" id="mHasta" value="${hasta}"></div>`;
+  if (cargando || !MER) { $('merView').innerHTML = h + '<div class="skel"></div><div class="skel"></div>'; enlazarMermas(); return; }
+  const t = MER.totales;
+  h += `<div class="mk"><div><b style="color:${t.neta > 0.005 ? 'var(--bad)' : 'var(--ok)'}">${pesos(t.neta)}</b><span>merma neta</span></div>
+    <div><b>${pesos(t.faltantes)}</b><span>faltantes</span></div><div><b>${t.conteos}</b><span>conteos</span></div></div>
+    <button class="xls" id="btnXls">⬇ Exportar a Excel</button>`;
+  if (!MER.resumen.length) h += `<p class="muted" style="padding:12px 4px">No hay conteos con comparación en este periodo. La merma se calcula cada vez que cuentan un insumo que ya tenía un conteo anterior.</p>`;
+  h += MER.resumen.map((r) => `<div class="mrow"><div class="l1"><span>${esc(r.nombre)}</span><span class="dif ${difCls(-r.merma)}" style="margin:0">${r.pesos == null ? mermaTxt(r.merma, r.unidad) : pesos(r.pesos)}</span></div>
+    <div class="l2"><span>${mermaTxt(r.merma, r.unidad)}${r.pct != null ? ` · ${fmt(r.pct * 100, 1)}% de lo usado` : ''} · ${r.conteos} conteo${r.conteos > 1 ? 's' : ''}</span>
+    <a href="#" data-costo="${r.insumo}">${r.costo == null ? 'Poner costo' : pesos(r.costo) + '/' + uCorta(r.unidad)}</a></div></div>`).join('');
+  if (MER.detalle.length) h += `<h3 class="sec">Detalle de conteos</h3><div class="list">${MER.detalle.map((d) => `<div><span>${esc(d.nombre)}<br><small class="muted">${diaHora(d.fecha)} · contaron ${fmt(d.contado, 2)}, esperaba ${fmt(d.esperado, 2)}</small></span><b class="dif ${difCls(-d.merma)}" style="margin:0;text-align:right;white-space:nowrap;padding-left:10px">${d.pesos == null ? mermaTxt(d.merma, d.unidad) : pesos(d.pesos)}</b></div>`).join('')}</div>`;
+  h += `<h3 class="sec">Costos por unidad</h3><p class="muted" style="margin:0 4px 8px">Se usan para pasar la merma a pesos. Tómalos de tu última factura.</p><div class="list">${MER.costos.map((c) => `<div><span>${esc(c.nombre)} <small class="muted">/ ${esc(c.unidad)}</small></span><a href="#" data-costo="${c.id}" style="color:${c.costo == null ? 'var(--bad)' : 'var(--terracota)'};font-weight:500;text-decoration:none">${c.costo == null ? 'Falta costo' : pesos(c.costo)}</a></div>`).join('')}</div>`;
+  $('merView').innerHTML = h;
+  enlazarMermas();
+}
+
+function enlazarMermas(){
+  $('merView').querySelectorAll('[data-p]').forEach((b) => b.onclick = () => { periodo = b.dataset.p; cargarMermas(); });
+  const cambia = () => { const a = $('mDesde').value, b = $('mHasta').value; if (a && b && a <= b) { periodo = 'custom'; rango = [a, b]; cargarMermas(); } };
+  if ($('mDesde')) { $('mDesde').onchange = cambia; $('mHasta').onchange = cambia; }
+  $('merView').querySelectorAll('[data-costo]').forEach((a) => a.onclick = (e) => { e.preventDefault(); abrirCosto(a.dataset.costo); });
+  if ($('btnXls')) $('btnXls').onclick = exportarXls;
+}
+
+function abrirCosto(id){
+  const c = MER.costos.find((x) => x.id === id) || {};
+  costoCtx = c;
+  $('cTit').textContent = 'Costo · ' + c.nombre;
+  $('cSub').textContent = `¿Cuánto te cuesta 1 ${c.unidad}? Déjalo vacío si no lo sabes.`;
+  $('cUni').textContent = '/ ' + c.unidad;
+  $('cVal').value = c.costo ?? '';
+  $('cModal').classList.add('on');
+  setTimeout(() => $('cVal').focus(), 50);
+}
+$('cNo').onclick = () => { $('cModal').classList.remove('on'); costoCtx = null; };
+$('cSi').onclick = async () => {
+  const v = $('cVal').value.trim();
+  try {
+    await api('/api/costo', { insumo: costoCtx.id, costo: v === '' ? null : Number(v) });
+    $('cModal').classList.remove('on'); costoCtx = null; toast('Costo guardado'); cargarMermas();
+  } catch (e) { toast(e.message); }
+};
+
+let insCtx = null;
+function abrirInsumo(i){
+  insCtx = i || {};
+  $('iTit').textContent = i ? 'Editar · ' + i.nombre : 'Nuevo insumo';
+  $('iNom').value = i ? i.nombre : ''; $('iUni').value = i ? i.unidad : '';
+  $('iEq').value = i ? i.equivale : ''; $('iBase').value = i ? (i.base || 'ml') : 'ml';
+  $('iCosto').value = i && i.costo != null ? i.costo : '';
+  $('iConteo').value = ''; $('iConteoBox').hidden = !!i; $('iBaja').hidden = !i;
+  $('iModal').classList.add('on');
+  setTimeout(() => $(i ? 'iCosto' : 'iNom').focus(), 50);
+}
+async function guardarIns(activo){
+  const body = { id: insCtx.id || null, nombre: $('iNom').value.trim(), unidad: $('iUni').value.trim(), equivale: Number($('iEq').value),
+    base: $('iBase').value, costo: $('iCosto').value.trim() === '' ? null : Number($('iCosto').value), conteo: $('iConteo').value.trim() === '' ? null : Number($('iConteo').value), activo };
+  if (!body.nombre) return $('iNom').focus();
+  if (!body.unidad) return $('iUni').focus();
+  if (!(body.equivale > 0)) return $('iEq').focus();
+  $('iSi').disabled = true;
+  try {
+    await api('/api/insumo', body);
+    $('iModal').classList.remove('on'); insCtx = null;
+    toast(activo === false ? 'Insumo dado de baja' : 'Insumo guardado'); await cargar();
+  } catch (e) { toast(e.message); }
+  $('iSi').disabled = false;
+}
+$('btnNuevoIns').onclick = () => abrirInsumo(null);
+$('iNo').onclick = () => { $('iModal').classList.remove('on'); insCtx = null; };
+$('iSi').onclick = () => guardarIns(true);
+$('iBaja').onclick = () => { if (confirm('¿Dar de baja ' + insCtx.nombre + '? Deja de aparecer en la lista y en las recetas nuevas. Se puede volver a dar de alta.')) guardarIns(false); };
+
+function cargarScript(src){
+  return new Promise((ok, mal) => { if (window.XLSX) return ok(); const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => mal(new Error('No se pudo cargar el generador de Excel')); document.head.appendChild(s); });
+}
+async function exportarXls(){
+  const b = $('btnXls'); b.disabled = true; b.textContent = 'Generando…';
+  try {
+    await cargarScript('https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js');
+    const X = window.XLSX, wb = X.utils.book_new();
+    const r2 = (n) => n == null ? null : Math.round(n * 10000) / 10000;
+    // Resumen
+    const res = [[`Mermas Rhabit · del ${MER.desde} al ${MER.hasta}`], [],
+      ['Insumo', 'Unidad', 'Conteos', 'Merma (unidades, + = faltó)', 'Usado según ventas', '% merma', 'Costo por unidad', 'Merma en pesos']];
+    MER.resumen.forEach((r, i) => { const f = i + 4;
+      res.push([r.nombre, r.unidad, r.conteos, r2(r.merma), r2(r.consumo), null, r.costo, null]);
+      res[res.length - 1][5] = { f: `IF(E${f}>0,D${f}/E${f},"")`, t: 'n' };
+      res[res.length - 1][7] = r.costo == null ? 'Sin costo' : { f: `D${f}*G${f}`, t: 'n' };
+    });
+    const last = MER.resumen.length + 3;
+    res.push([]); res.push(['Total', null, MER.resumen.length ? { f: `SUM(C4:C${last})`, t: 'n' } : 0, null, null, null, null, MER.resumen.length ? { f: `SUM(H4:H${last})`, t: 'n' } : 0]);
+    const ws1 = X.utils.aoa_to_sheet(res);
+    ws1['!cols'] = [{ wch: 26 }, { wch: 15 }, { wch: 9 }, { wch: 24 }, { wch: 18 }, { wch: 10 }, { wch: 16 }, { wch: 16 }];
+    for (let f = 4; f <= last + 2; f++) {
+      if (ws1['F' + f]) ws1['F' + f].z = '0.0%';
+      ['G', 'H'].forEach((c) => { if (ws1[c + f]) ws1[c + f].z = '$#,##0.00'; });
+      if (ws1['D' + f]) ws1['D' + f].z = '0.000'; if (ws1['E' + f]) ws1['E' + f].z = '0.000';
+    }
+    X.utils.book_append_sheet(wb, ws1, 'Resumen');
+    // Detalle
+    const det = [['Fecha', 'Insumo', 'Unidad', 'Contado', 'Esperado', 'Merma (+ = faltó)', 'Costo por unidad', 'Merma en pesos', 'Nota']];
+    MER.detalle.forEach((d, i) => { const f = i + 2;
+      det.push([new Date(d.fecha).toLocaleString('es-MX', { timeZone: 'America/Mexico_City' }), d.nombre, d.unidad, r2(d.contado), r2(d.esperado), { f: `E${f}-D${f}`, t: 'n' }, d.costo, d.costo == null ? 'Sin costo' : { f: `F${f}*G${f}`, t: 'n' }, d.nota || '']);
+    });
+    const ws2 = X.utils.aoa_to_sheet(det);
+    ws2['!cols'] = [{ wch: 20 }, { wch: 26 }, { wch: 15 }, { wch: 10 }, { wch: 10 }, { wch: 16 }, { wch: 16 }, { wch: 15 }, { wch: 30 }];
+    for (let f = 2; f <= MER.detalle.length + 1; f++) ['G', 'H'].forEach((c) => { if (ws2[c + f]) ws2[c + f].z = '$#,##0.00'; });
+    X.utils.book_append_sheet(wb, ws2, 'Detalle');
+    X.writeFile(wb, `Mermas Rhabit ${MER.desde} a ${MER.hasta}.xlsx`);
+  } catch (e) { toast(e.message); }
+  b.disabled = false; b.textContent = '⬇ Exportar a Excel';
+}
+
+function pintarRecetas(){
+  if (!DATA) return;
+  const q = busca.toLowerCase();
+  const recs = DATA.recetas.filter((r) => !q || r.nombre.toLowerCase().includes(q) || resumen(r.ingredientes).toLowerCase().includes(q));
+  const cats = [...new Set(recs.map((r) => r.categoria))];
+  let h = `<input class="search" id="rBus" placeholder="Buscar receta o ingrediente…" value="${esc(busca)}"><button class="newbtn" id="rNueva">+ Nueva receta</button>`;
+  for (const c of cats) {
+    h += `<div class="catT">${esc(c)}</div>`;
+    h += recs.filter((r) => r.categoria === c).map((r) => `<div class="rc" data-n="${esc(r.nombre)}"><b>${esc(r.nombre.replace(/^.*? · /, ''))}</b><div class="ing">${esc(resumen(r.ingredientes))}</div><div class="lk">🥤 ${VASO_TXT[r.vaso || r.vasoAuto]}${(r.vaso || r.vasoAuto) !== 'ninguno' ? ' + servilleta' : ''}</div>${r.articulos.length ? `<div class="lk">Loyverse: ${esc(r.articulos.join(', '))}</div>` : '<div class="lk">Sin artículo de Loyverse asignado</div>'}</div>`).join('');
+  }
+  if (!recs.length) h += '<p class="muted" style="padding:16px 4px">No hay recetas con ese nombre.</p>';
+  $('recView').innerHTML = h;
+  const inp = $('rBus');
+  inp.oninput = () => { busca = inp.value; const pos = inp.selectionStart; pintarRecetas(); const n = $('rBus'); n.focus(); n.setSelectionRange(pos, pos); };
+  $('rNueva').onclick = () => abrirReceta(null);
+  $('recView').querySelectorAll('.rc').forEach((el) => el.onclick = () => abrirReceta(DATA.recetas.find((r) => r.nombre === el.dataset.n)));
+}
+
+function filaIng(id, val){
+  const opts = ['LECHE', ...DATA.insumos.map((i) => i.id)].map((k) => `<option value="${k}" ${k === id ? 'selected' : ''}>${esc(nomIns(k))}</option>`).join('');
+  const div = document.createElement('div'); div.className = 'ingrow';
+  div.innerHTML = `<select>${opts}</select><input type="number" inputmode="decimal" step="any" value="${val ?? ''}"><span>${uniIns(id)}</span><button title="Quitar">×</button>`;
+  const sel = div.querySelector('select');
+  sel.onchange = () => div.querySelector('span').textContent = uniIns(sel.value);
+  div.querySelector('button').onclick = () => div.remove();
+  return div;
+}
+
+function abrirReceta(r, articuloNuevo){
+  editando = { anterior: r ? r.nombre : null, articulo: articuloNuevo || null };
+  $('rTit').textContent = r ? 'Editar receta' : 'Nueva receta';
+  $('rNom').value = r ? r.nombre : (articuloNuevo ? articuloNuevo.nombre : '');
+  $('rCat').value = r ? r.categoria : 'Caliente';
+  $('rNota').value = r && r.nota ? r.nota : '';
+  const auto = r ? r.vasoAuto : vasoAutoCli('', 'Caliente');
+  $('rVaso').innerHTML = `<option value="">Auto: (${VASO_TXT[auto]})</option>` + ['caliente', 'frio', 'frappe', 'chico', 'ninguno'].map((v) => `<option value="${v}">${VASO_TXT[v]}</option>`).join('');
+  $('rVaso').value = r && r.vaso ? r.vaso : '';
+  $('rIngs').innerHTML = '';
+  const ing = r ? r.ingredientes : { CAFE: 17, LECHE: 250 };
+  Object.entries(ing).forEach(([k, v]) => $('rIngs').appendChild(filaIng(k, v)));
+  $('rArts').innerHTML = r && r.articulos.length ? '<b>Se descuenta cuando se vende en Loyverse:</b>' + r.articulos.map((a) => `<div><span>${esc(a)}</span></div>`).join('') : (articuloNuevo ? `<b>Se va a asignar a:</b><div><span>${esc(articuloNuevo.nombre)}</span></div>` : '');
+  $('rModal').classList.add('on');
+}
+const etiquetaAuto = () => { const o = $('rVaso').options[0]; if (o) o.textContent = `Auto: (${VASO_TXT[vasoAutoCli($('rNom').value, $('rCat').value)]})`; };
+$('rCat').onchange = etiquetaAuto; $('rNom').oninput = etiquetaAuto;
+$('rAdd').onclick = () => $('rIngs').appendChild(filaIng('CAFE', ''));
+$('rNo').onclick = () => { $('rModal').classList.remove('on'); editando = null; };
+$('rSi').onclick = async () => {
+  const nombre = $('rNom').value.trim();
+  if (!nombre) { $('rNom').focus(); return; }
+  const ingredientes = {};
+  $('rIngs').querySelectorAll('.ingrow').forEach((row) => {
+    const k = row.querySelector('select').value, v = Number(row.querySelector('input').value);
+    if (v > 0) ingredientes[k] = (ingredientes[k] || 0) + v;
+  });
+  $('rSi').disabled = true;
+  try {
+    await api('/api/receta', { nombre, categoria: $('rCat').value, ingredientes, nota: $('rNota').value.trim(), nombreAnterior: editando.anterior, vaso: $('rVaso').value || null });
+    if (editando.articulo) await api('/api/articulo', { articulo: editando.articulo.clave, receta: nombre });
+    $('rModal').classList.remove('on'); editando = null; toast('Receta guardada'); await cargar();
+  } catch (e) { toast(e.message); }
+  $('rSi').disabled = false;
+};
+
+function abrirAsignar(x){
+  asignando = x;
+  $('aTit').textContent = 'Asignar · ' + x.nombre;
+  $('aSub').textContent = `Se vendió ${fmt(x.vendidas, 0)} veces en 7 días. Elige qué receta descuenta cuando se vende.`;
+  $('aSel').innerHTML = '<option value="">No lleva insumos (no descontar)</option>' + DATA.recetas.map((r) => `<option value="${esc(r.nombre)}">${esc(r.nombre)}</option>`).join('');
+  $('aModal').classList.add('on');
+}
+$('aNo').onclick = () => { $('aModal').classList.remove('on'); asignando = null; };
+$('aSi').onclick = async () => {
+  try {
+    await api('/api/articulo', { articulo: asignando.clave, receta: $('aSel').value || null });
+    $('aModal').classList.remove('on'); asignando = null; toast('Guardado'); await cargar();
+  } catch (e) { toast(e.message); }
+};
+$('aNueva').onclick = () => { const x = asignando; $('aModal').classList.remove('on'); asignando = null; abrirReceta(null, x); };
+
+function card(i){
+  const pct = i.dias == null ? 0 : Math.min(100, (i.dias / 21) * 100);
+  const sub = i.queda == null ? 'Sin conteo todavía'
+    : `${i.dias == null ? '' : 'Alcanza ~' + fmt(i.dias, i.dias < 10 ? 1 : 0) + ' días'} · gasta ${fmt(i.gasto, i.gasto < 0.1 ? 3 : 2)} al día`;
+  return `<div class="card">
+    <div class="row1"><div><div class="name">${i.nombre}</div><div class="unit">${i.unidad} · <a href="#" data-edit="${i.id}" style="color:var(--terracota);text-decoration:none">Editar</a></div></div><span class="pill p-${i.estatus}">${ETQ[i.estatus]}</span></div>
+    <div class="nums"><div class="big">${i.queda == null ? '–' : fmt(i.queda, i.queda < 10 ? 2 : 1)}</div><span>${sub}</span></div>
+    <div class="bar"><div style="width:${pct}%;background:${COL[i.estatus]}"></div></div>
+    ${i.ultimaDif != null ? `<div class="dif ${difCls(i.ultimaDif)}">Último conteo vs lo esperado: ${difTxt(i.ultimaDif, i.unidad)}</div>` : ''}
+    <div class="acts"><button data-act="conteo" data-id="${i.id}">Contar</button><button class="pri" data-act="entrada" data-id="${i.id}">Llegó pedido</button></div>
+  </div>`;
+}
+
+function abrir(id, tipo){
+  const i = DATA.insumos.find((x) => x.id === id);
+  modalCtx = { i, tipo };
+  $('mTit').textContent = (tipo === 'conteo' ? 'Contar · ' : 'Llegó pedido · ') + i.nombre;
+  $('mSub').textContent = tipo === 'conteo'
+    ? `¿Cuántos hay en bodega ahora? En ${i.unidad}; usa decimales para lo abierto (media bolsa = 0.5). Desde este momento se descuentan las ventas.`
+    : `¿Cuántos ${i.unidad} llegaron? Se suman a lo que hay.`;
+  $('mUni').textContent = i.unidad;
+  $('mVal').value = ''; $('mNota').value = '';
+  $('mHist').innerHTML = i.historial.length ? '<b>Últimos movimientos</b>' + i.historial.map((h) => `<div><span>${h.tipo === 'conteo' ? 'Conteo' : h.tipo === 'entrada' ? 'Entrada' : 'Ajuste'} · ${diaHora(h.fecha)}</span><span>${fmt(h.cantidad, 3)}${h.tipo === 'conteo' && h.esperado != null ? ` <small>(esperaba ${fmt(h.esperado, 2)})</small>` : ''}</span></div>`).join('') : '';
+  $('modal').classList.add('on');
+  setTimeout(() => $('mVal').focus(), 50);
+}
+function cerrar(){ $('modal').classList.remove('on'); modalCtx = null; }
+
+$('mNo').onclick = cerrar;
+$('modal').onclick = (e) => { if (e.target === $('modal')) cerrar(); };
+$('mSi').onclick = async () => {
+  const v = $('mVal').value.trim();
+  if (v === '' || isNaN(Number(v))) { $('mVal').focus(); return; }
+  const { i, tipo } = modalCtx;
+  $('mSi').disabled = true;
+  try {
+    const r = await api('/api/movimiento', { insumo: i.id, tipo, cantidad: Number(v), nota: $('mNota').value.trim() });
+    cerrar();
+    toast(tipo === 'conteo' ? (r.diferencia != null ? 'Conteo guardado · ' + difTxt(r.diferencia, i.unidad) : 'Conteo guardado') : 'Entrada guardada');
+    await cargar();
+  } catch (e) { toast(e.message); }
+  $('mSi').disabled = false;
+};
+
+async function entrar(){
+  PIN = $('pin').value.trim();
+  $('loginErr').textContent = '';
+  try {
+    DATA = await api('/api/estado');
+    store.set('rhabit_pin', PIN);
+    iniciar(); pintar();
+  } catch (e) { $('loginErr').textContent = e.message; $('app').hidden = true; $('login').hidden = false; }
+}
+$('entrar').onclick = entrar;
+$('pin').onkeydown = (e) => { if (e.key === 'Enter') entrar(); };
+$('btnRef').onclick = () => vista === 'cor' ? cargarCorte() : vista === 'mer' ? cargarMermas() : cargar();
+$('iBus').oninput = () => { buscaIns = $('iBus').value; if (DATA) pintar(); };
+
+function iniciar(){
+  $('login').hidden = true; $('app').hidden = false;
+  clearInterval(timer); timer = setInterval(() => { if (!document.hidden && !modalCtx && !editando && !asignando && !costoCtx && !insCtx) cargar(); }, 60000);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && PIN && !$('app').hidden) cargar(); });
+
+if (PIN) { iniciar(); cargar(); } else { $('login').hidden = false; }
+</script>
+</body>
+</html>
