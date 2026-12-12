@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rhabit Puntos</title>
+<meta name="description" content="Consulta tus puntos de Rhabit Cafetería Gourmet y regístrate al programa.">
+<meta name="theme-color" content="#22140c">
+<link rel="manifest" href="/puntos/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rhabit Puntos">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--espresso:#22140c;--cafe:#3b2417;--crema:#f3e6d3;--papel:#f6ecdd;--arena:#ead9c3;--dorado:#c9a15a;--terracota:#b5623c;--muted:#7a5a44;--bad:#b0302a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Poppins,system-ui,sans-serif;background:var(--crema);color:var(--cafe);min-height:100vh;-webkit-font-smoothing:antialiased}
+.wrap{max-width:460px;margin:0 auto;padding:0 18px calc(28px + env(safe-area-inset-bottom))}
+header{background:var(--espresso);color:var(--crema);padding:calc(26px + env(safe-area-inset-top)) 22px 30px;border-radius:0 0 28px 28px;text-align:center}
+header .marca{font-family:Lora,serif;font-size:30px;font-weight:600;letter-spacing:.5px}
+header .sub{font-size:13px;color:#cdb89c;margin-top:2px;letter-spacing:2px;text-transform:uppercase}
+header p{font-size:15px;margin-top:14px;color:#ead9c3;line-height:1.45}
+.card{background:var(--papel);border-radius:22px;padding:20px 18px;margin-top:16px;box-shadow:0 1px 0 #e2cfb4}
+h2{font-family:Lora,serif;font-size:21px;font-weight:600;margin-bottom:6px}
+.muted{color:var(--muted);font-size:14px;line-height:1.45}
+label{display:block;font-size:13px;color:var(--muted);margin:14px 0 6px}
+input[type=tel],input[type=text],input[type=email]{width:100%;font:inherit;font-size:18px;padding:13px 14px;border-radius:14px;border:1px solid #d8c2a3;background:#fff;color:var(--cafe)}
+button{width:100%;margin-top:14px;padding:15px;border:none;border-radius:16px;background:var(--cafe);color:var(--crema);font:inherit;font-weight:600;font-size:16px;cursor:pointer}
+button.sec{background:var(--arena);color:var(--cafe)}
+button:disabled{opacity:.6}
+.err{color:var(--bad);font-size:14px;margin-top:10px;min-height:18px}
+.check{display:flex;gap:10px;align-items:flex-start;margin-top:14px;font-size:13px;color:var(--muted);line-height:1.4}
+.check input{margin-top:3px;width:18px;height:18px;accent-color:var(--cafe)}
+.hp{position:absolute;left:-9999px}
+.hola{font-size:15px;color:var(--muted)}
+.saldo{font-family:Lora,serif;font-size:56px;font-weight:600;line-height:1.05;margin-top:4px}
+.saldo small{font-family:Poppins;font-size:16px;font-weight:500;color:var(--muted);margin-left:6px}
+.equiv{font-size:15px;margin-top:2px}
+.bar{height:12px;background:var(--arena);border-radius:8px;margin-top:16px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--dorado),var(--terracota));border-radius:8px;width:0;transition:width .8s}
+.meta{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+.codigo{background:#fff;border-radius:16px;padding:14px 10px 8px;margin-top:18px;text-align:center}
+.codigo svg{max-width:100%;height:auto}
+.codigo p{font-size:13px;color:var(--muted);margin-top:4px}
+.pasos{display:grid;gap:12px;margin-top:12px}
+.paso{display:flex;gap:12px;align-items:flex-start}
+.paso b{flex:none;width:30px;height:30px;border-radius:50%;background:var(--cafe);color:var(--crema);display:grid;place-items:center;font-size:14px}
+.paso span{font-size:14.5px;line-height:1.45;padding-top:4px}
+.link{background:none;color:var(--muted);text-decoration:underline;font-weight:500;font-size:14px;padding:8px;margin-top:6px}
+footer{text-align:center;font-size:12px;color:var(--muted);margin-top:22px;line-height:1.5}
+.oculto{display:none}
+</style>
+</head>
+<body>
+<header>
+  <div class="marca">Rhabit</div>
+  <div class="sub">Cafetería gourmet</div>
+  <p>Cada compra te regresa <b>3% en puntos</b>.<br>Cada punto vale <b>$1</b> en tu próxima visita.</p>
+</header>
+<div class="wrap">
+
+  <!-- Consultar -->
+  <section class="card" id="vBuscar">
+    <h2>Mis puntos</h2>
+    <p class="muted">Escribe el teléfono con el que te registraste en caja.</p>
+    <label for="tel">Teléfono a 10 dígitos</label>
+    <input id="tel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="464 123 4567" maxlength="14">
+    <button id="bBuscar">Ver mis puntos</button>
+    <div class="err" id="eBuscar"></div>
+  </section>
+
+  <!-- Resultado -->
+  <section class="card oculto" id="vTarjeta">
+    <div class="hola" id="hola"></div>
+    <div class="saldo"><span id="pts">0</span><small>puntos</small></div>
+    <div class="equiv" id="equiv"></div>
+    <div class="bar"><i id="barra"></i></div>
+    <div class="meta"><span id="faltan"></span><span>Bebida de $70</span></div>
+    <div class="codigo" id="codBox"><svg id="barcode"></svg><p>Muestra este código en caja para sumar o usar tus puntos.</p></div>
+    <p class="muted" id="sinCod" style="margin-top:16px">En caja di tu nombre o tu teléfono para sumar o usar tus puntos.</p>
+    <p class="muted" style="margin-top:12px" id="visitas"></p>
+    <button class="sec" id="bOtro">Consultar otro teléfono</button>
+  </section>
+
+  <!-- Registro -->
+  <section class="card oculto" id="vRegistro">
+    <h2>Regístrate</h2>
+    <p class="muted" id="regIntro">No encontramos ese teléfono. Regístrate en un minuto y empieza a juntar puntos desde tu próximo café.</p>
+    <label for="rNom">Nombre</label>
+    <input id="rNom" type="text" autocomplete="name" placeholder="Tu nombre" maxlength="60">
+    <label for="rTel">Teléfono a 10 dígitos</label>
+    <input id="rTel" type="tel" inputmode="numeric" autocomplete="tel" placeholder="464 123 4567" maxlength="14">
+    <label for="rMail">Correo (opcional, para recibir tus tickets)</label>
+    <input id="rMail" type="email" autocomplete="email" placeholder="tu@correo.com" maxlength="80">
+    <input class="hp" id="rWeb" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label class="check"><input id="rOk" type="checkbox"><span>Acepto que Rhabit use mi nombre, teléfono y correo solo para mi programa de puntos.</span></label>
+    <button id="bReg">Crear mi tarjeta</button>
+    <div class="err" id="eReg"></div>
+    <button class="link" id="bVolver">Ya estoy registrado</button>
+  </section>
+
+  <!-- Cómo funciona -->
+  <section class="card">
+    <h2>Cómo funciona</h2>
+    <div class="pasos">
+      <div class="paso"><b>1</b><span>Regístrate aquí o en caja con tu nombre y teléfono.</span></div>
+      <div class="paso"><b>2</b><span>En cada compra di tu nombre o muestra tu código: te regresamos el 3% en puntos.</span></div>
+      <div class="paso"><b>3</b><span>Usa tus puntos cuando quieras: 1 punto = $1 de descuento. Puedes usar todos o una parte.</span></div>
+    </div>
+  </section>
+
+  <footer>Rhabit Cafetería Gourmet · Av. Cazadora 1106 B, Salamanca, Gto.<br>@rhabit.cafeteria</footer>
+</div>
+
+<script>
+function barras(txt){const B=[11011001100,11001101100,11001100110,10010011000,10010001100,10001001100,10011001000,10011000100,10001100100,11001001000,11001000100,11000100100,10110011100,10011011100,10011001110,10111001100,10011101100,10011100110,11001110010,11001011100,11001001110,11011100100,11001110100,11101101110,11101001100,11100101100,11100100110,11101100100,11100110100,11100110010,11011011000,11011000110,11000110110,10100011000,10001011000,10001000110,10110001000,10001101000,10001100010,11010001000,11000101000,11000100010,10110111000,10110001110,10001101110,10111011000,10111000110,10001110110,11101110110,11010001110,11000101110,11011101000,11011100010,11011101110,11101011000,11101000110,11100010110,11101101000,11101100010,11100011010,11101111010,11001000010,11110001010,10100110000,10100001100,10010110000,10010000110,10000101100,10000100110,10110010000,10110000100,10011010000,10011000010,10000110100,10000110010,11000010010,11001010000,11110111010,11000010100,10001111010,10100111100,10010111100,10010011110,10111100100,10011110100,10011110010,11110100100,11110010100,11110010010,11011011110,11011110110,11110110110,10101111000,10100011110,10001011110,10111101000,10111100010,11110101000,11110100010,10111011110,10111101110,11101011110,11110101110,11010000100,11010010000,11010011100,1100011101011].map(String);const v=[104];for(const ch of txt){const k=ch.charCodeAt(0)-32;if(k<0||k>95)throw new Error('codigo');v.push(k);}let s=104;for(let i=1;i<v.length;i++)s+=v[i]*i;v.push(s%103,106);return v.map(i=>B[i]).join('');}
+function dibujaCodigo(svg,txt){const bits=barras(txt),m=2,q=10,h=70,w=(bits.length+2*q)*m;let r='';let i=0;while(i<bits.length){if(bits[i]==='1'){let j=i;while(bits[j]==='1')j++;r+=`<rect x="${(i+q)*m}" y="0" width="${(j-i)*m}" height="${h}"/>`;i=j;}else i++;}svg.setAttribute('viewBox',`0 0 ${w} ${h+24}`);svg.setAttribute('width',w);svg.innerHTML=`<g fill="#22140c">${r}</g><text x="${w/2}" y="${h+19}" text-anchor="middle" font-family="monospace" font-size="16" fill="#22140c">${txt}</text>`;}
+const $ = (id) => document.getElementById(id);
+const META = 70;
+const guarda = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+const lee = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const solo10 = (s) => String(s || '').replace(/\D/g, '').slice(-10);
+const ver = (id) => ['vBuscar', 'vTarjeta', 'vRegistro'].forEach((v) => $(v).classList.toggle('oculto', v !== id));
+const pesos = (n) => '$' + n.toLocaleString('es-MX', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 });
+
+function pintar(d) {
+  $('hola').textContent = (d.nuevo ? '¡Bienvenida/o, ' : 'Hola, ') + d.nombre + (d.nuevo ? '!' : '');
+  $('pts').textContent = d.puntos.toLocaleString('es-MX', { maximumFractionDigits: 2 });
+  $('equiv').textContent = d.puntos > 0 ? 'Tienes ' + pesos(d.puntos) + ' para usar en tu próxima compra.' : 'Tus puntos empiezan con tu próxima compra.';
+  const pct = Math.min(100, (d.puntos / META) * 100);
+  $('faltan').textContent = d.puntos >= META ? '¡Ya te alcanza para una bebida!' : 'Te faltan ' + pesos(Math.round((META - d.puntos) * 100) / 100);
+  $('visitas').textContent = d.visitas ? 'Llevas ' + d.visitas + (d.visitas === 1 ? ' visita' : ' visitas') + '. ¡Gracias!' : '';
+  if (d.codigo) {
+    try { dibujaCodigo($('barcode'), String(d.codigo)); $('codBox').classList.remove('oculto'); $('sinCod').classList.add('oculto'); }
+    catch (e) { $('codBox').classList.add('oculto'); $('sinCod').classList.remove('oculto'); }
+  } else { $('codBox').classList.add('oculto'); $('sinCod').classList.remove('oculto'); }
+  ver('vTarjeta');
+  requestAnimationFrame(() => { $('barra').style.width = pct + '%'; });
+}
+
+async function buscar(tel, silencioso) {
+  $('eBuscar').textContent = '';
+  if (tel.length !== 10) { $('eBuscar').textContent = 'Escribe tu teléfono a 10 dígitos.'; return; }
+  $('bBuscar').disabled = true; $('bBuscar').textContent = 'Buscando…';
+  try {
+    const r = await fetch('/api/cliente?tel=' + encodeURIComponent(tel));
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'No pudimos consultar tus puntos.');
+    if (d.encontrado) { guarda('rhabit_tel', tel); pintar(d); }
+    else if (silencioso) { guarda('rhabit_tel', null); ver('vBuscar'); }
+    else { $('rTel').value = tel; $('regIntro').textContent = 'No encontramos ese teléfono. Regístrate en un minuto y empieza a juntar puntos desde tu próximo café.'; ver('vRegistro'); }
+  } catch (e) { $('eBuscar').textContent = e.message; ver('vBuscar'); }
+  finally { $('bBuscar').disabled = false; $('bBuscar').textContent = 'Ver mis puntos'; }
+}
+
+$('bBuscar').onclick = () => buscar(solo10($('tel').value));
+$('tel').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('bBuscar').click(); });
+$('bOtro').onclick = () => { guarda('rhabit_tel', null); $('tel').value = ''; ver('vBuscar'); };
+$('bVolver').onclick = () => ver('vBuscar');
+
+$('bReg').onclick = async () => {
+  $('eReg').textContent = '';
+  const body = { nombre: $('rNom').value, tel: solo10($('rTel').value), correo: $('rMail').value, acepto: $('rOk').checked, web: $('rWeb').value };
+  if (body.nombre.trim().length < 2) return ($('eReg').textContent = 'Escribe tu nombre.');
+  if (body.tel.length !== 10) return ($('eReg').textContent = 'Escribe tu teléfono a 10 dígitos.');
+  if (!body.acepto) return ($('eReg').textContent = 'Marca la casilla para continuar.');
+  $('bReg').disabled = true; $('bReg').textContent = 'Creando tu tarjeta…';
+  try {
+    const r = await fetch('/api/cliente', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'No pudimos registrarte. Intenta de nuevo o pide ayuda en caja.');
+    guarda('rhabit_tel', body.tel); pintar(d);
+  } catch (e) { $('eReg').textContent = e.message; }
+  finally { $('bReg').disabled = false; $('bReg').textContent = 'Crear mi tarjeta'; }
+};
+
+const p = new URLSearchParams(location.search);
+if (p.get('registro') !== null) ver('vRegistro');
+else { const t = lee('rhabit_tel'); if (t && t.length === 10) { $('tel').value = t; buscar(t, true); } }
+</script>
+</body>
+</html>
